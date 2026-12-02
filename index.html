@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Link to QR Generator</title>
+  <title>Text to QR Generator</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- QRCode.js CDN -->
@@ -14,23 +14,22 @@
   <main class="w-full max-w-md bg-white border border-zinc-200 rounded-2xl shadow-sm p-6 sm:p-8">
     <div class="mb-6">
       <h1 class="text-xl font-semibold tracking-tight text-zinc-900">QR Code Generator</h1>
-      <p class="text-sm text-zinc-500 mt-1">Paste a URL below to generate and download a crisp QR code.</p>
+      <p class="text-sm text-zinc-500 mt-1">Enter any text, note, or link below to generate a scannable QR code.</p>
     </div>
 
     <!-- Input Form -->
     <form id="qr-form" class="space-y-4">
       <div>
-        <label for="url-input" class="block text-xs font-medium uppercase tracking-wider text-zinc-500 mb-1.5">
-          Destination URL
+        <label for="text-input" class="block text-xs font-medium uppercase tracking-wider text-zinc-500 mb-1.5">
+          Text Content
         </label>
-        <input
-          type="url"
-          id="url-input"
-          placeholder="https://friend-zone-menu.vercel.app/"
-          value="https://friend-zone-menu.vercel.app/"
+        <textarea
+          id="text-input"
+          rows="3"
+          placeholder="Type any text, message, code, or link..."
           required
-          class="w-full px-3.5 py-2.5 text-sm bg-zinc-50 border border-zinc-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 transition"
-        />
+          class="w-full px-3.5 py-2.5 text-sm bg-zinc-50 border border-zinc-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 transition resize-none"
+        >Hello World!</textarea>
       </div>
 
       <div class="grid grid-cols-2 gap-3">
@@ -74,11 +73,11 @@
 
     <!-- QR Output Section -->
     <div id="output-section" class="mt-6 pt-6 border-t border-zinc-100 flex flex-col items-center">
-      <div class="p-4 bg-white border border-zinc-200 rounded-xl shadow-xs">
+      <div class="p-4 bg-white border border-zinc-200 rounded-xl shadow-sm">
         <div id="qrcode" class="flex items-center justify-center"></div>
       </div>
 
-      <p id="active-url" class="text-xs text-zinc-400 mt-3 truncate max-w-full"></p>
+      <p id="active-text" class="text-xs text-zinc-400 mt-3 truncate max-w-full"></p>
 
       <button
         id="download-btn"
