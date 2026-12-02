@@ -1,5 +1,6 @@
 const form = document.getElementById('qr-form');
 const urlInput = document.getElementById('url-input');
+const uriFormatSelect = document.getElementById('uri-format');
 const sizeSelect = document.getElementById('size-select');
 const fgColorInput = document.getElementById('fg-color');
 const colorLabel = document.getElementById('color-label');
@@ -12,16 +13,32 @@ fgColorInput.addEventListener('input', (e) => {
   colorLabel.textContent = e.target.value;
 });
 
-// Ensures strict lowercase https:// URI so mobile OS cameras open the browser
-function normalizeUrl(input) {
+// Auto-regenerate when switching scanner formats
+uriFormatSelect.addEventListener('change', generateQR);
+
+// Normalize URL and wrap in selected scanner URI scheme
+function formatUriPayload(input, format) {
   let clean = input.trim();
 
-  // Fix uppercase Https:// or Http:// -> lowercase https:// or http://
+  // Strip any accidental prefixes the user might have pasted
+  clean = clean.replace(/^(URL:|MEBKM:TITLE:[^;]*;URL:|MEBKM:URL:)/i, '').replace(/;;$/, '');
+
+  // Ensure lowercase https:// protocol
   if (/^https?:\/\//i.test(clean)) {
-    clean = clean.replace(/^https?:\/\//i, (match) => match.toLowerCase());
+    clean = clean.replace(/^https?:\/\//i, (m) => m.toLowerCase());
   } else {
-    // Automatically prepend https:// if the user typed "friend-zone-menu.vercel.app"
     clean = 'https://' + clean;
+  }
+
+  // Keep the visible input clean
+  urlInput.value = clean;
+
+  if (format === 'url-prefix') {
+    return `URL:${clean}`;
+  }
+
+  if (format === 'mebkm') {
+    return `MEBKM:TITLE:Link;URL:${clean};;`;
   }
 
   return clean;
@@ -31,9 +48,8 @@ function generateQR() {
   const rawInput = urlInput.value;
   if (!rawInput.trim()) return;
 
-  const validUri = normalizeUrl(rawInput);
-  urlInput.value = validUri; // Show normalized URL in input
-
+  const format = uriFormatSelect.value;
+  const encodedPayload = formatUriPayload(rawInput, format);
   const size = parseInt(sizeSelect.value, 10);
   const colorDark = fgColorInput.value;
 
@@ -41,7 +57,7 @@ function generateQR() {
   qrContainer.innerHTML = '';
 
   new QRCode(qrContainer, {
-    text: validUri,
+    text: encodedPayload,
     width: size,
     height: size,
     colorDark: colorDark,
@@ -56,7 +72,7 @@ function generateQR() {
     el.style.maxHeight = '220px';
   });
 
-  activeUrlText.textContent = validUri;
+  activeUrlText.textContent = encodedPayload;
 }
 
 // Download QR code with clean white padding around it
